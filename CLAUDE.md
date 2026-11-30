@@ -2,7 +2,7 @@
 
 ## Repository Structure
 
-- **`cmd/`** - Binary entry points. Contains `ghost/main.go` (the main CLI binary, which sets up context/signal handling and delegates to the internal command infrastructure), `npm-publisher/` (a CI tool that generates and publishes npm packages for each platform), `generate-docs/` (generates Markdown CLI reference docs to `docs/cli/`), and `generate-tutorial-docs/` (renders every tutorial in the `allTutorials()` registry to `docs/tutorials/`, sharing source-of-truth step data with the live `ghost tutorial` command).
+- **`cmd/`** - Binary entry points. Contains `ghost/main.go` (the main CLI binary, which sets up context/signal handling and delegates to the internal command infrastructure), `generate-docs/` (generates Markdown CLI reference docs to `docs/cli/`), and `generate-tutorial-docs/` (renders every tutorial in the `allTutorials()` registry to `docs/tutorials/`, sharing source-of-truth step data with the live `ghost tutorial` command).
 - **`internal/`** - All core application logic (non-public Go packages).
   - **`internal/tutorial/`** - Data definitions for Ghost's guided tutorials. Each `Tutorial` is a struct bundling `Filename`, narrative (`Title`/`Callout`/`Intro`), an ordered `[]Step`, and an optional `DeleteStep`. Blocks carry CLI args, prose, expected output (markdown-only), and a `Target` enum that scopes them to CLI runs, doc renders, or both. `All()` is the registry imported by both the live CLI command and the `generate-tutorial-docs` binary.
   - **`internal/cmd/`** - Cobra command implementations for all CLI commands (init, tutorial, create, fork, list, delete, pause, resume, connect, psql, sql, schema, logs, password, pricing, rename, status, id, feedback, api-key, login, logout, config, mcp, serve, version, upgrade, completion, payment, space, member, invite). Each command lives in its own file, named to match the command in snake_case (e.g. `ghost payment list` → `payment_list.go`). Helper files like `completion.go` and `errors.go` contain shared utilities. Commands that are not yet ready for public release can be gated behind the `GHOST_EXPERIMENTAL` env var (see `internal/common/app.go`'s `App.Experimental` field).
@@ -344,32 +344,6 @@ Sensitive values (passwords, keys, queries, etc.) must never be sent in analytic
 - **Call site**: Commands are tracked in `wrapCommands` in `internal/cmd/root.go`. That function uses `analytics.Args` (not `analytics.Property`) to record args so that redaction is applied.
 
 When adding a new command or MCP tool that handles secrets, credentials, or user-supplied queries, make sure it is covered by one of these mechanisms.
-
-## Deployment
-
-Creating a release automatically triggers a build and publish via GoReleaser. To create a new release, follow these steps:
-
-1. Make sure you are on `main` and up to date (`git pull`).
-2. Find the latest existing tag to determine the current version:
-   ```bash
-   git tag --sort=-v:refname | head -5
-   ```
-3. Ask the user whether this is a **major**, **minor**, or **patch** bump. Do not assume.
-4. Compute the next semver version based on the current latest tag and the bump type.
-5. Create the release:
-   ```bash
-   gh release create v<NEXT_VERSION> --generate-notes --latest
-   ```
-6. Get the workflow run URL and open it in the browser:
-   ```bash
-   open $(gh run list -w Release -b v<NEXT_VERSION> -L 1 --json url -q '.[0].url')
-   ```
-7. If the user asks to watch/wait for the workflow to complete:
-   ```bash
-   gh run watch $(gh run list -w Release -b v<NEXT_VERSION> -L 1 --json databaseId -q '.[0].databaseId')
-   ```
-
-The tag push triggers the `Release` workflow, which runs GoReleaser to build binaries, Docker images, and Linux packages, then publishes them to GitHub Releases, S3, GHCR, PackageCloud, and the [Homebrew tap](https://github.com/timescale/homebrew-tap). No manual deploy step is needed.
 
 ## Keeping Documentation Up to Date
 
