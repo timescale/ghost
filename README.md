@@ -1,5 +1,8 @@
 # Ghost CLI
 
+> [!WARNING]
+> Ghost has been shut down. This repository is no longer maintained, and no new releases will be published.
+
 The official CLI for [Ghost](https://ghost.build) — the first database built for agents. Offers unlimited Postgres databases you can create, fork, and discard freely.
 
 ## Installation
