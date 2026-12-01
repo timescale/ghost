@@ -19,7 +19,10 @@ func TestMCPListCmd(t *testing.T) {
 		"prompt  postgres                                \n" +
 		"prompt  postgres-database-migration             \n" +
 		"prompt  postgres-hybrid-text-search             \n" +
+		"prompt  schema-exploration                      \n" +
 		"prompt  setup-timescaledb-hypertables           \n" +
+		"prompt  timescaledb-hyperfunctions              \n" +
+		"tool    get_context                             \n" +
 		"tool    ghost_api_key_create                    \n" +
 		"tool    ghost_api_key_delete                    \n" +
 		"tool    ghost_api_key_list                      \n" +
